@@ -1,0 +1,66 @@
+// Contevo – kleine Animationen, kein Tracking, keine externen Skripte
+(() => {
+  // Ueberschrift Wort fuer Wort mit Blur rein (wie die Untertitel in den Videos)
+  document.querySelectorAll('[data-words]').forEach((h) => {
+    let i = 0;
+    const wrap = (node) => {
+      [...node.childNodes].forEach((n) => {
+        if (n.nodeType === 3) {
+          const frag = document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach((part) => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) return frag.appendChild(document.createTextNode(part));
+            const s = document.createElement('span');
+            s.className = 'w';
+            s.style.animationDelay = `${0.15 + i++ * 0.09}s`;
+            s.textContent = part;
+            frag.appendChild(s);
+          });
+          n.replaceWith(frag);
+        } else if (n.nodeType === 1 && n.classList.contains('serif')) {
+          n.classList.add('w');
+          n.style.animationDelay = `${0.15 + i++ * 0.09}s`;
+        } else if (n.nodeType === 1) wrap(n);
+      });
+    };
+    wrap(h);
+  });
+
+  // Scroll-Reveal
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), {threshold: 0.15, rootMargin: '0px 0px -40px 0px'});
+  document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+  // Navigation bekommt beim Scrollen Glas-Hintergrund
+  const nav = document.getElementById('nav');
+  const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 30);
+  onScroll();
+  window.addEventListener('scroll', onScroll, {passive: true});
+
+  // Goldenes Licht folgt der Maus auf den Karten
+  document.querySelectorAll('.card').forEach((c) => c.addEventListener('pointermove', (e) => {
+    const r = c.getBoundingClientRect();
+    c.style.setProperty('--mx', `${e.clientX - r.left}px`);
+    c.style.setProperty('--my', `${e.clientY - r.top}px`);
+  }));
+
+  // Ton im Hero-Video an/aus
+  const v = document.getElementById('heroVid');
+  const b = document.getElementById('soundBtn');
+  if (v && b) b.addEventListener('click', () => {
+    v.muted = !v.muted;
+    if (!v.muted) { v.currentTime = 0; v.play(); }
+    document.getElementById('icoOff').style.display = v.muted ? '' : 'none';
+    document.getElementById('icoOn').style.display = v.muted ? 'none' : '';
+  });
+
+  // Referenz-Video erst beim Reinscrollen laden + abspielen
+  const rv = document.querySelector('#referenz video');
+  if (rv) new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) rv.play().catch(() => {}); else rv.pause();
+  }), {threshold: 0.4}).observe(rv);
+
+  const y = document.getElementById('yr');
+  if (y) y.textContent = new Date().getFullYear();
+})();
