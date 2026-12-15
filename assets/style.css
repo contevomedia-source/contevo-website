@@ -246,3 +246,13 @@ footer a:hover { color: var(--gold); }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .reveal, .words .w { opacity: 1; filter: none; transform: none; }
 }
+
+/* Demo-Formular */
+.demo-form{display:grid;gap:12px;max-width:520px;margin:28px auto 8px;text-align:left}
+.demo-form input[type=text],.demo-form input[type=email],.demo-form textarea{width:100%;box-sizing:border-box;padding:14px 16px;border-radius:12px;border:1px solid rgba(226,190,108,.35);background:rgba(255,255,255,.04);color:#fff;font:inherit;font-size:16px}
+.demo-form input:focus,.demo-form textarea:focus{outline:none;border-color:#e2be6c}
+.demo-form .consent{font-size:13px;line-height:1.45;opacity:.8;display:flex;gap:10px;align-items:flex-start}
+.demo-form .consent input{margin-top:3px;accent-color:#e2be6c}
+.demo-form .consent a{color:#e2be6c}
+.demo-form button{justify-self:center;margin-top:6px;cursor:pointer;border:0}
+.form-msg{text-align:center;font-size:16px;margin:6px 0 0}

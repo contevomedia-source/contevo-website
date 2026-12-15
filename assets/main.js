@@ -64,3 +64,24 @@
   const y = document.getElementById('yr');
   if (y) y.textContent = new Date().getFullYear();
 })();
+
+// Demo-Formular (Web3Forms) – Absenden ohne Seitenwechsel
+(function () {
+  var f = document.getElementById('demo-form'); if (!f) return;
+  var msg = document.getElementById('form-msg');
+  function show(t, ok) { msg.hidden = false; msg.textContent = t; msg.style.color = ok ? '#e2be6c' : '#ff8a80'; }
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!f.checkValidity()) { show('Bitte Name, gültige E-Mail und das Datenschutz-Häkchen ausfüllen.', false); return; }
+    var btn = f.querySelector('button'); btn.disabled = true; btn.textContent = 'Wird gesendet …';
+    fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Accept': 'application/json' }, body: new FormData(f) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d.success) { f.querySelectorAll('input,textarea,label,button').forEach(function (el) { if (el.type !== 'hidden') el.style.display = 'none'; });
+          show('Danke! Wir melden uns innerhalb von 24 Stunden per Mail bei dir.', true); }
+        else { throw new Error(); }
+      })
+      .catch(function () { btn.disabled = false; btn.textContent = 'Kostenloses Demo anfragen';
+        show('Das hat leider nicht geklappt. Schreib uns direkt an info@contevo-media.de.', false); });
+  });
+})();
